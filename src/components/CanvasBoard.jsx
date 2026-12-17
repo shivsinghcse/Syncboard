@@ -22,7 +22,7 @@ const CanvasBoard = ({color, clearCount, tool}) => {
         return () => {
           window.removeEventListener("resize", handleResize)
         }
-      }, [])
+    }, [])
 
       useEffect(()=>{
         const canvas = canvasRef.current;
@@ -95,11 +95,77 @@ const CanvasBoard = ({color, clearCount, tool}) => {
         
     }, [clearCount])
 
+    
+      useEffect(()=>{
+        const canvas = canvasRef.current;
+        const ctx = canvas.getContext('2d');
+        
+        function handleTouchStart(e) {
+        e.preventDefault()
+        isDrawingRef.current = true;
+        tool === "eraser" ? ctx.lineWidth = 20 : ctx.lineWidth = 3
+        rectRef.current = canvas.getBoundingClientRect()
+        const currentX = e.touches[0].clientX - rectRef.current.left
+        const currentY = e.touches[0].clientY - rectRef.current.top
+        startingPointRef.current = {x: currentX, y: currentY}
+        }
+
+        function handleTouchEnd() {
+        isDrawingRef.current = false
+        startingPointRef.current = null
+        rectRef.current = null
+        }
+
+        function handleTouchCancel() {
+        isDrawingRef.current = false
+        startingPointRef.current = null
+        rectRef.current = null
+        }
+
+        function handleTouchMove(e) {
+        e.preventDefault()
+        if(isDrawingRef.current === false || startingPointRef.current === null) return
+
+        const currentX = e.touches[0].clientX - rectRef.current.left
+        const currentY = e.touches[0].clientY - rectRef.current.top
+
+        const lastX = startingPointRef.current.x
+        const lastY = startingPointRef.current.y
+
+        ctx.beginPath()
+        if(tool === "eraser" ){
+            ctx.strokeStyle = "white"
+        }else {
+            ctx.strokeStyle = color
+        }
+        ctx.lineCap = "round"
+        ctx.moveTo(lastX, lastY)
+        ctx.lineTo(currentX, currentY)
+        ctx.stroke()
+
+        startingPointRef.current.x = currentX
+        startingPointRef.current.y = currentY
+
+        }
+
+        canvas.addEventListener('touchstart', handleTouchStart)
+        canvas.addEventListener('touchend', handleTouchEnd)
+        canvas.addEventListener('touchmove', handleTouchMove, {passive : false})
+        canvas.addEventListener('touchcancel', handleTouchCancel)
+
+        return () => {
+        canvas.removeEventListener('touchstart', handleTouchStart)
+        canvas.removeEventListener('touchend', handleTouchEnd)
+        canvas.removeEventListener('touchmove', handleTouchMove)
+        canvas.removeEventListener('touchcancel', handleTouchCancel)
+        }
+    }, [screenWidth, screenHeight, color, tool])
+
 
 
     return (
         <>
-            <canvas ref={canvasRef} width={screenWidth-10} height={screenHeight-10} className="block border-5 border-red-500"></canvas>
+            <canvas ref={canvasRef} width={screenWidth} height={screenHeight} className="block"></canvas>
         </>
     )
 }
