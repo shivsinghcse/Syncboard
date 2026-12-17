@@ -1,6 +1,7 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import CanvasBoard from "./components/CanvasBoard"
 import Toolbar from "./components/Toolbar"
+import ExportBoard from "./components/ExportBoard"
 
 function App() {  
   const [color, setColor] = useState('#000000')
@@ -8,11 +9,13 @@ function App() {
   const [tool, setTool] = useState("pen")
   const [lineWidth, setLineWidth] = useState(2)
 
+  const canvasRef = useRef(null)
     
   return (
     <>
       <div className="relative">
         <CanvasBoard 
+          canvasRef={canvasRef}
           color={color} 
           clearCount={clearCount} 
           tool={tool} 
@@ -28,6 +31,10 @@ function App() {
           setTool={setTool}
           lineWidth={lineWidth}
           setLineWidth={setLineWidth}
+        />
+
+        <ExportBoard 
+          canvasRef={canvasRef}
         />
       </div>
     </>

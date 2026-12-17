@@ -1,11 +1,11 @@
 import { useEffect, useState, useRef } from "react"
 
-const CanvasBoard = ({color, clearCount, tool, lineWidth}) => {
+const CanvasBoard = ({canvasRef, color, clearCount, tool, lineWidth}) => {
 
     const [screenHeight, setScreenHeight] = useState(window.innerHeight)
     const [screenWidth, setScreenWidth] = useState(window.innerWidth)
 
-    const canvasRef = useRef(null);
+    // const canvasRef = useRef(null);
     const isDrawingRef = useRef(false);
     const startingPointRef = useRef(null)
     const rectRef = useRef(null)
