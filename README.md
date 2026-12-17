@@ -7,7 +7,7 @@ Draw with mouse, touch, PenPad, change color and pen size, erase, clear, and exp
 
 ## Screenshot
 
-![SyncBoard Export](./syncboard.png)
+![SyncBoard Export](/syncboard.png)
 
 ## Features
 
