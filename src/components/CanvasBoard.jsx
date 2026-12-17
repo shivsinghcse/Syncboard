@@ -1,11 +1,11 @@
 import { useEffect, useState, useRef } from "react"
 
-const CanvasBoard = ({color, clearCount, tool}) => {
+const CanvasBoard = ({canvasRef, color, clearCount, tool, lineWidth}) => {
 
     const [screenHeight, setScreenHeight] = useState(window.innerHeight)
     const [screenWidth, setScreenWidth] = useState(window.innerWidth)
 
-    const canvasRef = useRef(null);
+    // const canvasRef = useRef(null);
     const isDrawingRef = useRef(false);
     const startingPointRef = useRef(null)
     const rectRef = useRef(null)
@@ -24,53 +24,55 @@ const CanvasBoard = ({color, clearCount, tool}) => {
         }
     }, [])
 
-      useEffect(()=>{
+    useEffect(()=>{
         const canvas = canvasRef.current;
         const ctx = canvas.getContext('2d');
-        
+    
         function handleMouseDown(e) {
-        isDrawingRef.current = true;
-        tool === "eraser" ? ctx.lineWidth = 20 : ctx.lineWidth = 3
-        rectRef.current = canvas.getBoundingClientRect()
-        const currentX = e.clientX - rectRef.current.left
-        const currentY = e.clientY - rectRef.current.top
-        startingPointRef.current = {x: currentX, y: currentY}
+            isDrawingRef.current = true;
+            tool === "eraser" ? ctx.lineWidth = 3 * lineWidth : ctx.lineWidth = lineWidth
+            rectRef.current = canvas.getBoundingClientRect()
+            const currentX = e.clientX - rectRef.current.left
+            const currentY = e.clientY - rectRef.current.top
+            startingPointRef.current = {x: currentX, y: currentY}
         }
 
         function handleMouseUp() {
-        isDrawingRef.current = false
-        startingPointRef.current = null
-        rectRef.current = null
+            isDrawingRef.current = false
+            startingPointRef.current = null
+            rectRef.current = null
         }
 
         function handleMouseLeave() {
-        isDrawingRef.current = false
-        startingPointRef.current = null
-        rectRef.current = null
+            isDrawingRef.current = false
+            startingPointRef.current = null
+            rectRef.current = null
         }
 
         function freeDraw(e) {
-        if(isDrawingRef.current === false || startingPointRef.current === null) return
+            if(isDrawingRef.current === false || startingPointRef.current === null) return
 
-        const currentX = e.clientX - rectRef.current.left
-        const currentY = e.clientY - rectRef.current.top
+            const currentX = e.clientX - rectRef.current.left
+            const currentY = e.clientY - rectRef.current.top
 
-        const lastX = startingPointRef.current.x
-        const lastY = startingPointRef.current.y
+            const lastX = startingPointRef.current.x
+            const lastY = startingPointRef.current.y
 
-        ctx.beginPath()
-        if(tool === "eraser" ){
-            ctx.strokeStyle = "white"
-        }else {
-            ctx.strokeStyle = color
-        }
-        ctx.lineCap = "round"
-        ctx.moveTo(lastX, lastY)
-        ctx.lineTo(currentX, currentY)
-        ctx.stroke()
+            ctx.beginPath()
 
-        startingPointRef.current.x = currentX
-        startingPointRef.current.y = currentY
+            if(tool === "eraser" ){
+                ctx.strokeStyle = "white"
+            }else {
+                ctx.strokeStyle = color
+            }
+
+            ctx.lineCap = "round"
+            ctx.moveTo(lastX, lastY)
+            ctx.lineTo(currentX, currentY)
+            ctx.stroke()
+
+            startingPointRef.current.x = currentX
+            startingPointRef.current.y = currentY
 
         }
 
@@ -85,7 +87,7 @@ const CanvasBoard = ({color, clearCount, tool}) => {
         canvas.removeEventListener('mousemove', freeDraw)
         canvas.removeEventListener('mouseleave', handleMouseLeave)
         }
-    }, [screenWidth, screenHeight, color, tool])
+    }, [screenWidth, screenHeight, color, tool, lineWidth])
 
     useEffect(() => {
         if(clearCount === 0) return
@@ -96,59 +98,61 @@ const CanvasBoard = ({color, clearCount, tool}) => {
     }, [clearCount])
 
     
-      useEffect(()=>{
+    useEffect(()=>{
         const canvas = canvasRef.current;
         const ctx = canvas.getContext('2d');
-        
+    
         function handleTouchStart(e) {
-        e.preventDefault()
-        isDrawingRef.current = true;
-        tool === "eraser" ? ctx.lineWidth = 20 : ctx.lineWidth = 3
-        rectRef.current = canvas.getBoundingClientRect()
-        const currentX = e.touches[0].clientX - rectRef.current.left
-        const currentY = e.touches[0].clientY - rectRef.current.top
-        startingPointRef.current = {x: currentX, y: currentY}
+            e.preventDefault()
+            isDrawingRef.current = true;
+            tool === "eraser" ? ctx.lineWidth = 3 * lineWidth : ctx.lineWidth = lineWidth
+            rectRef.current = canvas.getBoundingClientRect()
+            const currentX = e.touches[0].clientX - rectRef.current.left
+            const currentY = e.touches[0].clientY - rectRef.current.top
+            startingPointRef.current = {x: currentX, y: currentY}
         }
 
         function handleTouchEnd() {
-        isDrawingRef.current = false
-        startingPointRef.current = null
-        rectRef.current = null
+            isDrawingRef.current = false
+            startingPointRef.current = null
+            rectRef.current = null
         }
 
         function handleTouchCancel() {
-        isDrawingRef.current = false
-        startingPointRef.current = null
-        rectRef.current = null
+            isDrawingRef.current = false
+            startingPointRef.current = null
+            rectRef.current = null
         }
 
         function handleTouchMove(e) {
-        e.preventDefault()
-        if(isDrawingRef.current === false || startingPointRef.current === null) return
+            e.preventDefault()
+            if(isDrawingRef.current === false || startingPointRef.current === null) return
 
-        const currentX = e.touches[0].clientX - rectRef.current.left
-        const currentY = e.touches[0].clientY - rectRef.current.top
+            const currentX = e.touches[0].clientX - rectRef.current.left
+            const currentY = e.touches[0].clientY - rectRef.current.top
 
-        const lastX = startingPointRef.current.x
-        const lastY = startingPointRef.current.y
+            const lastX = startingPointRef.current.x
+            const lastY = startingPointRef.current.y
 
-        ctx.beginPath()
-        if(tool === "eraser" ){
-            ctx.strokeStyle = "white"
-        }else {
-            ctx.strokeStyle = color
+            ctx.beginPath()
+
+            if(tool === "eraser" ){
+                ctx.strokeStyle = "white"
+            }else {
+                ctx.strokeStyle = color
+            }
+
+            ctx.lineCap = "round"
+            ctx.moveTo(lastX, lastY)
+            ctx.lineTo(currentX, currentY)
+            ctx.stroke()
+
+            startingPointRef.current.x = currentX
+            startingPointRef.current.y = currentY
+
         }
-        ctx.lineCap = "round"
-        ctx.moveTo(lastX, lastY)
-        ctx.lineTo(currentX, currentY)
-        ctx.stroke()
 
-        startingPointRef.current.x = currentX
-        startingPointRef.current.y = currentY
-
-        }
-
-        canvas.addEventListener('touchstart', handleTouchStart)
+        canvas.addEventListener('touchstart', handleTouchStart, {passive: false})
         canvas.addEventListener('touchend', handleTouchEnd)
         canvas.addEventListener('touchmove', handleTouchMove, {passive : false})
         canvas.addEventListener('touchcancel', handleTouchCancel)
@@ -159,7 +163,7 @@ const CanvasBoard = ({color, clearCount, tool}) => {
         canvas.removeEventListener('touchmove', handleTouchMove)
         canvas.removeEventListener('touchcancel', handleTouchCancel)
         }
-    }, [screenWidth, screenHeight, color, tool])
+    }, [screenWidth, screenHeight, color, tool, lineWidth])
 
 
 
