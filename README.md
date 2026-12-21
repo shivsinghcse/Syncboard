@@ -25,7 +25,7 @@ Draw with mouse, touch, PenPad, change color and pen size, erase, clear, and exp
 - Vite
 - Tailwind CSS
 - Canvas API
-- Remix Icon
+- Lucide React Icon
 
 ## Versions
 

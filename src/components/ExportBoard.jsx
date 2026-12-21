@@ -1,3 +1,5 @@
+import { Upload } from "lucide-react";
+
 const ExportBoard = ({canvasRef}) => {
 
     const handleExport = () => {
@@ -11,11 +13,13 @@ const ExportBoard = ({canvasRef}) => {
     }
     
     return (
-        <>
-            <button onClick={handleExport} className="absolute top-4 right-10 bg-gray-100 rounded-lg shadow-lg cursor-pointer border border-gray-300 px-6 py-1 hover:bg-gray-300 active:scale-95 transition">
-                <i className="ri-upload-2-line text-2xl"></i>
-            </button>
-        </>
+        <button 
+            onClick={handleExport}
+            title="Export this board as PNG"
+            aria-label="Export this board as PNG"
+            className="absolute top-4 right-4 bg-gray-100 rounded-lg shadow-lg cursor-pointer border border-gray-300 px-3 py-2 hover:bg-gray-200 active:scale-95 group transition">
+            <Upload className="text-gray-600 group-hover:text-gray-800 transition"/>
+        </button>
     )
 }
 
