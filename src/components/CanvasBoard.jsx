@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from "react"
 
-const CanvasBoard = ({canvasRef, color, clearCount, tool, lineWidth}) => {
+const CanvasBoard = ({canvasRef, color, clearCount, tool, lineWidth, strokes, setStrokes, redoStack, setRedoStack}) => {
 
     const [screenHeight, setScreenHeight] = useState(window.innerHeight)
     const [screenWidth, setScreenWidth] = useState(window.innerWidth)
@@ -9,6 +9,7 @@ const CanvasBoard = ({canvasRef, color, clearCount, tool, lineWidth}) => {
     const isDrawingRef = useRef(false);
     const startingPointRef = useRef(null)
     const rectRef = useRef(null)
+    const currentStrokeRef = useRef(null)
 
 
     useEffect(()=>{
@@ -24,6 +25,18 @@ const CanvasBoard = ({canvasRef, color, clearCount, tool, lineWidth}) => {
         }
     }, [])
 
+    const finishStroke = () => {
+        isDrawingRef.current = false
+        startingPointRef.current = null
+        rectRef.current = null
+
+        if(currentStrokeRef.current === null) return
+        const finishedStroke = currentStrokeRef.current
+        setStrokes((prev) => [...prev, finishedStroke])
+        setRedoStack([])
+        currentStrokeRef.current = null
+    }
+
     useEffect(()=>{
         const canvas = canvasRef.current;
         const ctx = canvas.getContext('2d');
@@ -35,22 +48,26 @@ const CanvasBoard = ({canvasRef, color, clearCount, tool, lineWidth}) => {
             const currentX = e.clientX - rectRef.current.left
             const currentY = e.clientY - rectRef.current.top
             startingPointRef.current = {x: currentX, y: currentY}
+
+            currentStrokeRef.current = {
+                tool: tool,
+                color: color,
+                lineWidth: lineWidth,
+                points: [{x:currentX, y:currentY}]
+            }
+            
         }
 
         function handleMouseUp() {
-            isDrawingRef.current = false
-            startingPointRef.current = null
-            rectRef.current = null
+            finishStroke()
         }
 
         function handleMouseLeave() {
-            isDrawingRef.current = false
-            startingPointRef.current = null
-            rectRef.current = null
+            finishStroke()
         }
 
         function freeDraw(e) {
-            if(isDrawingRef.current === false || startingPointRef.current === null) return
+            if(isDrawingRef.current === false || startingPointRef.current === null || currentStrokeRef.current === null) return
 
             const currentX = e.clientX - rectRef.current.left
             const currentY = e.clientY - rectRef.current.top
@@ -73,6 +90,9 @@ const CanvasBoard = ({canvasRef, color, clearCount, tool, lineWidth}) => {
 
             startingPointRef.current.x = currentX
             startingPointRef.current.y = currentY
+
+            currentStrokeRef.current.points.push({x:currentX, y:currentY})
+            
 
         }
 
@@ -94,6 +114,10 @@ const CanvasBoard = ({canvasRef, color, clearCount, tool, lineWidth}) => {
         const canvas = canvasRef.current;
         const ctx = canvas.getContext('2d');
         ctx.clearRect(0, 0,canvas.width, canvas.height)
+
+        currentStrokeRef.current = null
+        setRedoStack([])
+        setStrokes([])
         
     }, [clearCount])
 
@@ -110,23 +134,26 @@ const CanvasBoard = ({canvasRef, color, clearCount, tool, lineWidth}) => {
             const currentX = e.touches[0].clientX - rectRef.current.left
             const currentY = e.touches[0].clientY - rectRef.current.top
             startingPointRef.current = {x: currentX, y: currentY}
+
+            currentStrokeRef.current = {
+                tool: tool,
+                color: color,
+                lineWidth: lineWidth,
+                points: [{x:currentX, y:currentY}]
+            }
         }
 
         function handleTouchEnd() {
-            isDrawingRef.current = false
-            startingPointRef.current = null
-            rectRef.current = null
+            finishStroke()
         }
 
         function handleTouchCancel() {
-            isDrawingRef.current = false
-            startingPointRef.current = null
-            rectRef.current = null
+            finishStroke()
         }
 
         function handleTouchMove(e) {
             e.preventDefault()
-            if(isDrawingRef.current === false || startingPointRef.current === null) return
+            if(isDrawingRef.current === false || startingPointRef.current === null || currentStrokeRef.current === null) return
 
             const currentX = e.touches[0].clientX - rectRef.current.left
             const currentY = e.touches[0].clientY - rectRef.current.top
@@ -150,6 +177,8 @@ const CanvasBoard = ({canvasRef, color, clearCount, tool, lineWidth}) => {
             startingPointRef.current.x = currentX
             startingPointRef.current.y = currentY
 
+            currentStrokeRef.current.points.push({x:currentX, y:currentY})
+
         }
 
         canvas.addEventListener('touchstart', handleTouchStart, {passive: false})
@@ -165,6 +194,34 @@ const CanvasBoard = ({canvasRef, color, clearCount, tool, lineWidth}) => {
         }
     }, [screenWidth, screenHeight, color, tool, lineWidth])
 
+    useEffect(()=>{
+        const canvas = canvasRef.current
+        const ctx = canvas.getContext('2d')
+        ctx.clearRect(0, 0, canvas.width, canvas.height)
+
+        
+        strokes.forEach(stroke => {
+            ctx.beginPath()
+            ctx.lineWidth = stroke.tool === 'eraser' ? 3 * stroke.lineWidth : stroke.lineWidth
+            if(stroke.tool === "eraser"){
+                ctx.strokeStyle = "white"
+            }else{
+                ctx.strokeStyle = stroke.color
+            }
+
+            ctx.lineCap = 'round'
+
+            ctx.moveTo(stroke.points[0].x, stroke.points[0].y)
+            stroke.points.forEach(point => {
+                ctx.lineTo(point.x, point.y)
+            })
+            ctx.stroke()
+            
+
+
+        });
+
+    }, [strokes, screenWidth, screenHeight])
 
 
     return (

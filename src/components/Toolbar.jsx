@@ -1,13 +1,16 @@
-import { Eraser, Pencil, StrokeWidth, Trash } from "lucide-react"
+import { Eraser, Pencil, Redo2, StrokeWidth, Trash, Undo2 } from "lucide-react"
 import { useState } from "react"
 
 
-    const Toolbar = ({color, setColor, clearCount, setClearCount, tool, setTool, lineWidth, setLineWidth}) => {
+    const Toolbar = ({color, setColor, clearCount, setClearCount, tool, setTool, lineWidth, setLineWidth, redoStack, strokes, handleUndo, handleRedo}) => {
         const [isLineWidthOpen, setIsLineWidthOpen] = useState(false)
         const [isColorPickerOpen, setIsColorPickerOpen] = useState(false)
 
         const colors = [ "#000000", "#ffffff","#ef4444","#f97316", "#f59e0b", "#eab308", "#22c55e", "#14b8a6", "#06b6d4", "#3b82f6", "#6366f1", "#8b5cf6", "#ec4899","#92400e", "#6b7280", "#111827"
         ]
+        
+        const isUndoBtnDisabled = strokes.length === 0
+        const isRedoBtnDisabled = redoStack.length === 0
         
     
     return(
@@ -45,6 +48,25 @@ import { useState } from "react"
                     className={`w-10 h-10 cursor-pointer rounded-full hover:scale-105 active:scale-95 transition flex justify-center items-center`}
                 >
                     <StrokeWidth />
+                </button>
+
+                <button 
+                    title="Undo (Ctrl + Z)"
+                    aria-label="Undo"
+                    onClick={handleUndo}
+                    disabled={isUndoBtnDisabled}
+                    className={` ${isUndoBtnDisabled ? 'text-gray-500 cursor-not-allowed opacity-50' : 'text-black hover:scale-105 active:scale-95 cursor-pointer'} w-10 h-10  rounded-full   transition flex justify-center items-center`}
+                >
+                    <Undo2 />
+                </button>
+                <button 
+                    title="Redo (Ctrl + Y)"
+                    aria-label="Redo"
+                    onClick={handleRedo}
+                    disabled={isRedoBtnDisabled}
+                    className={` ${isRedoBtnDisabled ? 'text-gray-500 cursor-not-allowed opacity-50' : 'text-black hover:scale-105 active:scale-95 cursor-pointer'} w-10 h-10  rounded-full   transition flex justify-center items-center`}
+                >
+                    <Redo2 />
                 </button>
 
             </div>
