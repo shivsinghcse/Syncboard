@@ -58,7 +58,6 @@ function App() {
           tool={tool} 
           lineWidth={lineWidth}
           strokes={strokes}
-          redoStack={redoStack}
           setStrokes={setStrokes}
           setRedoStack={setRedoStack}
         />
