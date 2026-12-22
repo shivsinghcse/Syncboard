@@ -1,11 +1,10 @@
 import { useEffect, useState, useRef } from "react"
 
-const CanvasBoard = ({canvasRef, color, clearCount, tool, lineWidth, strokes, setStrokes, redoStack, setRedoStack}) => {
+const CanvasBoard = ({canvasRef, color, clearCount, tool, lineWidth, strokes, setStrokes, setRedoStack}) => {
 
     const [screenHeight, setScreenHeight] = useState(window.innerHeight)
     const [screenWidth, setScreenWidth] = useState(window.innerWidth)
 
-    // const canvasRef = useRef(null);
     const isDrawingRef = useRef(false);
     const startingPointRef = useRef(null)
     const rectRef = useRef(null)
@@ -55,7 +54,17 @@ const CanvasBoard = ({canvasRef, color, clearCount, tool, lineWidth, strokes, se
                 lineWidth: lineWidth,
                 points: [{x:currentX, y:currentY}]
             }
-            
+
+            ctx.beginPath()
+            if(tool === "eraser"){
+                ctx.globalCompositeOperation = "destination-out"
+            }else{
+                ctx.globalCompositeOperation = "source-over"
+                ctx.fillStyle = color
+            }
+
+            ctx.arc(currentX, currentY, tool === "eraser" ? (3*lineWidth)/2 : lineWidth/2, 0, 2 * Math.PI)
+            ctx.fill()
         }
 
         function handleMouseUp() {
@@ -78,9 +87,10 @@ const CanvasBoard = ({canvasRef, color, clearCount, tool, lineWidth, strokes, se
             ctx.beginPath()
 
             if(tool === "eraser" ){
-                ctx.strokeStyle = "white"
+                ctx.globalCompositeOperation = "destination-out"
             }else {
                 ctx.strokeStyle = color
+                ctx.globalCompositeOperation = "source-over"
             }
 
             ctx.lineCap = "round"
@@ -141,6 +151,17 @@ const CanvasBoard = ({canvasRef, color, clearCount, tool, lineWidth, strokes, se
                 lineWidth: lineWidth,
                 points: [{x:currentX, y:currentY}]
             }
+
+            ctx.beginPath()
+            if(tool === "eraser"){
+                ctx.globalCompositeOperation = "destination-out"
+            }else{
+                ctx.globalCompositeOperation = "source-over"
+                ctx.fillStyle = color
+            }
+
+            ctx.arc(currentX, currentY, tool === "eraser" ? (3*lineWidth)/2 : lineWidth/2, 0, 2 * Math.PI)
+            ctx.fill()
         }
 
         function handleTouchEnd() {
@@ -164,9 +185,10 @@ const CanvasBoard = ({canvasRef, color, clearCount, tool, lineWidth, strokes, se
             ctx.beginPath()
 
             if(tool === "eraser" ){
-                ctx.strokeStyle = "white"
+                ctx.globalCompositeOperation = "destination-out"
             }else {
                 ctx.strokeStyle = color
+                ctx.globalCompositeOperation = "source-over"
             }
 
             ctx.lineCap = "round"
@@ -204,18 +226,30 @@ const CanvasBoard = ({canvasRef, color, clearCount, tool, lineWidth, strokes, se
             ctx.beginPath()
             ctx.lineWidth = stroke.tool === 'eraser' ? 3 * stroke.lineWidth : stroke.lineWidth
             if(stroke.tool === "eraser"){
-                ctx.strokeStyle = "white"
+                ctx.globalCompositeOperation = "destination-out"
             }else{
                 ctx.strokeStyle = stroke.color
+                ctx.globalCompositeOperation = "source-over"
             }
 
             ctx.lineCap = 'round'
 
-            ctx.moveTo(stroke.points[0].x, stroke.points[0].y)
-            stroke.points.forEach(point => {
-                ctx.lineTo(point.x, point.y)
-            })
-            ctx.stroke()
+            if(stroke.points.length === 1){
+                ctx.arc(stroke.points[0].x, stroke.points[0].y, stroke.tool === 'eraser' ? (3 * stroke.lineWidth)/2 : stroke.lineWidth/2 , 0, 2 * Math.PI)
+                ctx.fillStyle = stroke.color
+                ctx.fill()
+            }else{
+                ctx.moveTo(stroke.points[0].x, stroke.points[0].y)
+                stroke.points.forEach(point => {
+                    ctx.lineTo(point.x, point.y)
+                })
+                ctx.stroke()  
+            }
+            
+            
+            
+
+            
             
 
 
@@ -223,10 +257,21 @@ const CanvasBoard = ({canvasRef, color, clearCount, tool, lineWidth, strokes, se
 
     }, [strokes, screenWidth, screenHeight])
 
+    const eraserCursor = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLWVyYXNlciBwcmV2aWV3LWljb24iPjxwYXRoIGQ9Ik0yMSAyMUg4YTIgMiAwIDAgMS0xLjQyLS41ODdsLTMuOTk0LTMuOTk5YTIgMiAwIDAgMSAwLTIuODI4bDEwLTEwYTIgMiAwIDAgMSAyLjgyOSAwbDUuOTk5IDZhMiAyIDAgMCAxIDAgMi44MjhMMTIuODM0IDIxIi8+PHBhdGggZD0ibTUuMDgyIDExLjA5IDguODI4IDguODI4Ii8+PC9zdmc+'
+
+    const penCursor = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLXBlbmNpbCBwcmV2aWV3LWljb24iPjxwYXRoIGQ9Ik0yMS4xNzQgNi44MTJhMSAxIDAgMCAwLTMuOTg2LTMuOTg3TDMuODQyIDE2LjE3NGEyIDIgMCAwIDAtLjUuODNsLTEuMzIxIDQuMzUyYS41LjUgMCAwIDAgLjYyMy42MjJsNC4zNTMtMS4zMmEyIDIgMCAwIDAgLjgzLS40OTd6Ii8+PHBhdGggZD0ibTE1IDUgNCA0Ii8+PC9zdmc+'
 
     return (
         <>
-            <canvas ref={canvasRef} width={screenWidth} height={screenHeight} className="block"></canvas>
+            <canvas 
+                ref={canvasRef} 
+                style={{
+                        cursor: tool === "eraser" ? `url("${eraserCursor}") 12 12, auto` : `url("${penCursor}") 4 20, auto`,
+                }} 
+                width={screenWidth} 
+                height={screenHeight} 
+                className="block"
+            ></canvas>
         </>
     )
 }
